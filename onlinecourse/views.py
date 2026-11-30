@@ -7,6 +7,9 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse
 from django.views import generic
 from django.contrib.auth import login, logout, authenticate
+from .models import Course, Enrollment, Question, Choice, Submission
+
+from .models import Course, Enrollment, Choice, Submission
 import logging
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
@@ -103,15 +106,24 @@ def enroll(request, course_id):
     return HttpResponseRedirect(reverse(viewname='onlinecourse:course_details', args=(course.id,)))
 
 
-# <HINT> Create a submit view to create an exam submission record for a course enrollment,
-# you may implement it based on following logic:
-         # Get user and course object, then get the associated enrollment object created when the user enrolled the course
-         # Create a submission object referring to the enrollment
-         # Collect the selected choices from exam form
-         # Add each selected choice object to the submission object
-         # Redirect to show_exam_result with the submission id
-#def submit(request, course_id):
+def submit(request, course_id):
+    course = get_object_or_404(Course, pk=course_id)
+    enrollment = Enrollment.objects.get(user=request.user, course=course)
+    submission = Submission.objects.create(enrollment=enrollment)
 
+    selected_ids = [
+        value for key, value in request.POST.items()
+        if key.startswith("choice_")
+    ]
+    choices = Choice.objects.filter(id__in=selected_ids)
+    submission.choices.set(choices)
+
+    return HttpResponseRedirect(
+        reverse(
+            "onlinecourse:exam_result",
+            args=(course_id, submission.id),
+        )
+    )
 
 # An example method to collect the selected choices from the exam form from the request object
 def extract_answers(request):
