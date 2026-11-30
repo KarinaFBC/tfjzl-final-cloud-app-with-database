@@ -142,7 +142,31 @@ def extract_answers(request):
         # Get the selected choice ids from the submission record
         # For each selected choice, check if it is a correct answer or not
         # Calculate the total score
-#def show_exam_result(request, course_id, submission_id):
+from django.shortcuts import get_object_or_404, render
+from .models import Course, Submission
+
+
+def show_exam_result(request, course_id, submission_id):
+    course = get_object_or_404(Course, pk=course_id)
+    submission = Submission.objects.get(id=submission_id)
+    choices = submission.choices.all()
+
+    total_score = 0
+    for question in course.question_set.all():
+        correct_choices = question.choice_set.filter(is_correct=True)
+        selected_choices = choices.filter(question=question)
+
+        if set(correct_choices.values_list("id", flat=True)) == set(
+            selected_choices.values_list("id", flat=True)
+        ):
+            total_score += question.grade
+
+    context = {
+        "course": course,
+        "grade": total_score,
+        "choices": choices,
+    }
+    return render(request, "onlinecourse/exam_result_bootstrap.html", context)
 
 
 

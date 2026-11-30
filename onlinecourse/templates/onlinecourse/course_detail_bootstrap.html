@@ -34,23 +34,31 @@
                         {% for question in course.question_set.all %}
                         <div class="card mt-1">
                             <div class="card-header">
-                                <h5>{{ question.content }}</h5>
+                                <h5>{{ question.question_text }}</h5>
                             </div>
-                            <div class="card-body">
+                            <div class="form-group p-3">
                                 {% for choice in question.choice_set.all %}
                                     <div class="form-check">
-                                        <input class="form-check-input"
-                                               type="checkbox"
-                                               name="choice_{{ question.id }}"
-                                               value="{{ choice.id }}">
-                                        <label class="form-check-label">
-                                            {{ choice.content }}
-                                        </label>
+                                        {% if choice.is_correct and choice in choices %}
+                                            <div class="text-success">
+                                                Correct answer: {{ choice.content }}
+                                            </div>
+                                        {% elif choice.is_correct %}
+                                            <div class="text-warning">
+                                                Not selected: {{ choice.content }}
+                                            </div>
+                                        {% elif choice in choices %}
+                                            <div class="text-danger">
+                                                Wrong answer: {{ choice.content }}
+                                            </div>
+                                        {% else %}
+                                            <div>{{ choice.content }}</div>
+                                        {% endif %}
                                     </div>
                                 {% endfor %}
                             </div>
                         </div>
-                        {% endfor %}
+                    {% endfor %}
                 
                         <input class="btn btn-success btn-block mt-2"
                                type="submit"
